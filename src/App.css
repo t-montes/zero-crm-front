@@ -1,38 +1,411 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
+    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
 .App {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 100%);
+  color: #ffffff;
+  overflow: hidden;
+}
+
+/* Top Navigation */
+.top-nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 70px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 2rem;
+  background: rgba(10, 10, 10, 0.8);
+  backdrop-filter: blur(10px);
+  z-index: 100;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.nav-left, .nav-right {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.app-icon {
+  width: 32px;
+  height: 32px;
+  opacity: 0.8;
+  transition: opacity 0.3s ease;
+  border-radius: 6px;
+}
+
+.app-icon:hover {
+  opacity: 1;
+}
+
+.menu-btn, .notification-btn, .profile-btn {
+  background: transparent;
+  border: none;
+  color: rgba(255, 255, 255, 0.7);
+  cursor: pointer;
+  padding: 0.5rem;
+  border-radius: 8px;
+  transition: all 0.3s ease;
+  position: relative;
+}
+
+.menu-btn:hover, .notification-btn:hover, .profile-btn:hover {
+  background: rgba(255, 255, 255, 0.05);
+  color: rgba(255, 255, 255, 0.95);
+}
+
+.hamburger {
+  width: 24px;
+  height: 2px;
+  background: currentColor;
+  margin: 5px 0;
+  border-radius: 2px;
+  transition: all 0.3s ease;
+}
+
+.notification-badge {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  background: #ff4757;
+  color: white;
+  font-size: 10px;
+  font-weight: bold;
+  padding: 2px 5px;
+  border-radius: 10px;
+  min-width: 18px;
   text-align: center;
 }
 
-.App-logo {
-  height: 40vmin;
-  pointer-events: none;
+.profile-pic {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .App-logo {
-    animation: App-logo-spin infinite 20s linear;
-  }
-}
-
-.App-header {
-  background-color: #282c34;
+/* Main Content */
+.main-content {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  font-size: calc(10px + 2vmin);
+  padding: 100px 2rem 2rem;
+  gap: 3rem;
+  transition: padding 0.2s ease-out;
+}
+
+/* Adjust main content when panels are visible */
+.main-content.has-drafts {
+  padding-left: calc(340px + 2rem);
+}
+
+.main-content.has-tasks {
+  padding-right: calc(300px + 2rem);
+}
+
+/* Language Selector in Nav */
+.language-selector {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.language-selector label {
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.language-dropdown {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  color: rgba(255, 255, 255, 0.95);
+  padding: 0.5rem 0.75rem;
+  border-radius: 8px;
+  font-size: 0.875rem;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  outline: none;
+}
+
+.language-dropdown:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.25);
+}
+
+.language-dropdown:focus {
+  border-color: rgba(102, 126, 234, 0.5);
+  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.15);
+}
+
+.language-dropdown option {
+  background: #1a1a1a;
   color: white;
 }
 
-.App-link {
-  color: #61dafb;
+/* Voice Bubble - The Star of the Show */
+.voice-bubble {
+  position: relative;
+  width: 320px;
+  height: 320px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  filter: blur(0);
 }
 
-@keyframes App-logo-spin {
-  from {
+.bubble-core {
+  position: absolute;
+  width: 160px;
+  height: 160px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-radius: 50%;
+  animation: pulse 4s ease-in-out infinite;
+  z-index: 3;
+}
+
+.bubble-layer {
+  position: absolute;
+  border-radius: 50%;
+  opacity: 0.6;
+}
+
+.bubble-layer.layer-1 {
+  width: 200px;
+  height: 200px;
+  background: radial-gradient(circle, rgba(102, 126, 234, 0.4) 0%, transparent 70%);
+  animation: float 6s ease-in-out infinite;
+  z-index: 2;
+}
+
+.bubble-layer.layer-2 {
+  width: 260px;
+  height: 260px;
+  background: radial-gradient(circle, rgba(118, 75, 162, 0.3) 0%, transparent 70%);
+  animation: float 8s ease-in-out infinite reverse;
+  z-index: 1;
+}
+
+.bubble-layer.layer-3 {
+  width: 300px;
+  height: 300px;
+  background: radial-gradient(circle, rgba(102, 126, 234, 0.2) 0%, transparent 70%);
+  animation: rotate-slow 20s linear infinite;
+  z-index: 0;
+}
+
+/* Recording State */
+.voice-bubble.recording .bubble-core {
+  animation: pulse-fast 0.8s ease-in-out infinite;
+  background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
+}
+
+.voice-bubble.recording .bubble-layer.layer-1 {
+  background: radial-gradient(circle, rgba(255, 107, 107, 0.5) 0%, transparent 70%);
+  animation: float 2s ease-in-out infinite;
+}
+
+.voice-bubble.recording .bubble-layer.layer-2 {
+  background: radial-gradient(circle, rgba(238, 90, 111, 0.4) 0%, transparent 70%);
+  animation: float 2.5s ease-in-out infinite reverse;
+}
+
+/* Uploading State */
+.voice-bubble.uploading .bubble-core {
+  animation: pulse 2s ease-in-out infinite;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.voice-bubble.uploading .thinking-halo {
+  display: block;
+}
+
+/* Thinking State with Halo - Organic messy glow */
+.thinking-halo {
+  display: none;
+  position: absolute;
+  width: 280px;
+  height: 280px;
+  z-index: 4;
+}
+
+.thinking-halo::before,
+.thinking-halo::after {
+  content: '';
+  position: absolute;
+  border-radius: 45% 55% 52% 48% / 48% 45% 55% 52%;
+  background: transparent;
+  animation: halo-glow 2.5s ease-in-out infinite, halo-morph 8s ease-in-out infinite;
+}
+
+.thinking-halo::before {
+  width: 100%;
+  height: 100%;
+  border: 2px solid rgba(102, 126, 234, 0.6);
+  box-shadow: 
+    0 0 20px rgba(102, 126, 234, 0.8),
+    0 0 40px rgba(102, 126, 234, 0.5),
+    inset 0 0 20px rgba(102, 126, 234, 0.4);
+  animation-delay: 0s;
+}
+
+.thinking-halo::after {
+  width: 110%;
+  height: 110%;
+  top: -5%;
+  left: -5%;
+  border: 1.5px solid rgba(118, 75, 162, 0.4);
+  box-shadow: 
+    0 0 25px rgba(118, 75, 162, 0.6),
+    0 0 50px rgba(118, 75, 162, 0.3);
+  animation-delay: 1.2s;
+  border-radius: 52% 48% 45% 55% / 55% 52% 48% 45%;
+}
+
+/* Animations */
+@keyframes pulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.05);
+    opacity: 0.9;
+  }
+}
+
+@keyframes pulse-fast {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.15);
+  }
+}
+
+@keyframes float {
+  0%, 100% {
+    transform: translate(0, 0) scale(1);
+  }
+  33% {
+    transform: translate(10px, -10px) scale(1.02);
+  }
+  66% {
+    transform: translate(-10px, 10px) scale(0.98);
+  }
+}
+
+@keyframes rotate-slow {
+  0% {
     transform: rotate(0deg);
   }
-  to {
+  100% {
     transform: rotate(360deg);
+  }
+}
+
+@keyframes halo-glow {
+  0%, 100% {
+    transform: scale(1) rotate(0deg);
+    opacity: 0.7;
+  }
+  50% {
+    transform: scale(1.08) rotate(2deg);
+    opacity: 1;
+  }
+}
+
+@keyframes halo-morph {
+  0%, 100% {
+    border-radius: 45% 55% 52% 48% / 48% 45% 55% 52%;
+  }
+  25% {
+    border-radius: 52% 48% 45% 55% / 55% 48% 45% 52%;
+  }
+  50% {
+    border-radius: 48% 52% 55% 45% / 45% 55% 48% 52%;
+  }
+  75% {
+    border-radius: 55% 45% 48% 52% / 52% 48% 55% 45%;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .top-nav {
+    padding: 0 1rem;
+  }
+
+  .voice-bubble {
+    width: 260px;
+    height: 260px;
+  }
+
+  .bubble-core {
+    width: 130px;
+    height: 130px;
+  }
+
+  .bubble-layer.layer-1 {
+    width: 170px;
+    height: 170px;
+  }
+
+  .bubble-layer.layer-2 {
+    width: 220px;
+    height: 220px;
+  }
+
+  .bubble-layer.layer-3 {
+    width: 250px;
+    height: 250px;
+  }
+
+  .thinking-halo {
+    width: 230px;
+    height: 230px;
+  }
+
+  .language-selector {
+    flex-direction: column;
+    gap: 0.25rem;
+    align-items: flex-end;
+  }
+
+  .language-selector label {
+    display: none;
   }
 }

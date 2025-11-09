@@ -1,70 +1,180 @@
-# Getting Started with Create React App
+# Zero-Click Voice CRM
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+A modern voice conversation interface with AI-powered responses using MediaRecorder API, speech-to-text, and text-to-speech.
 
-## Available Scripts
+## Features
 
-In the project directory, you can run:
+- **Space-Key Conversation**: Hold Space to talk, release to send - get instant AI replies with audio playback!
+- **Persistent Conversations**: Maintains conversation history with a persistent UUID per browser tab/session
+- **Stunning Voice Bubble**: Beautiful animated bubble that reacts to recording, processing, and playback states
+- **Full AI Integration**: Records audio → transcribes → processes with AI → synthesizes speech → plays back automatically
+- **Multi-language Support**: Language selector in navbar (en-US, es-419, es-ES, fr-FR, de-DE, it-IT, pt-BR, ja-JP, zh-CN, ko-KR)
+- **Audio Format**: Records in `audio/webm;codecs=opus`, receives replies in `audio/mpeg` (MP3)
+- **Max Recording Time**: Auto-stops after 60 seconds to prevent excessive file sizes
+- **Real-time Status**: Animated visual feedback for recording, uploading, processing, and done states
+- **Conversation Display**: Shows both your transcript and AI reply in elegant cards
+- **Modern UI**: Sleek dark theme with gradient animations and responsive layout
 
-### `npm start`
+## Prerequisites
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+- Node.js (v14 or higher)
+- A backend AI service running on `http://localhost:8080/process` that accepts:
+  ```json
+  {
+    "audioContentB64": "base64-encoded-webm-audio",
+    "languageCode": "en-US",
+    "conversationId": "uuid-v4-string"
+  }
+  ```
+  And returns:
+  ```json
+  {
+    "transcript": "user's transcribed text",
+    "replyText": "AI's text response",
+    "audioB64": "base64-encoded-mp3-audio",
+    "audioMime": "audio/mpeg"
+  }
+  ```
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+## Setup
 
-### `npm test`
+1. Install dependencies:
+   ```bash
+   npm install
+   ```
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+2. (Optional) Configure backend URL:
+   ```bash
+   cp .env.example .env
+   # Edit .env and set REACT_APP_PROCESS_URL if different from default
+   ```
 
-### `npm run build`
+3. Start the development server:
+   ```bash
+   npm start
+   ```
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+4. Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+## Usage
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+1. Select your preferred language from the dropdown in the navbar
+2. **Press and hold Space** to start recording
+3. Speak clearly into your microphone while holding Space (max 60 seconds)
+4. **Release Space** to stop recording and automatically send to AI
+5. Watch the beautiful voice bubble animate while processing:
+   - 🎤 Red pulsing during recording
+   - 🤖 Blue glowing halo while AI processes
+6. Hear the AI's audio response automatically play back
+7. See both your transcript and the AI's reply in elegant cards below
+8. Press Space again to start a new conversation
 
-### `npm run eject`
+## Environment Variables
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+- `REACT_APP_PROCESS_URL`: Backend AI service URL (default: `http://localhost:8080/process`)
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+## Browser Compatibility
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+- Chrome/Edge: Full support
+- Firefox: Full support
+- Safari (iOS 14.3+): Full support
+- Older browsers: May not support MediaRecorder API
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+## Technical Details
 
-## Learn More
+### RecordOnce Component
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+The `RecordOnce` component handles:
+- **Space-key recording** (hold to record, release to process)
+- **Full conversation flow**: record → upload → AI process → audio playback
+- **Persistent conversation ID**: Generates and stores a UUID in localStorage on first load, reuses it for all subsequent turns in the same tab/session
+- **State management**: `idle | recording | uploading | processing | done | error`
+- **Blob storage**: Keeps `lastBlob` for potential replay/reuse
+- **Microphone access** via `getUserMedia`
+- **Recording** with `MediaRecorder` API
+- **Auto-playback**: Uses hidden `<audio>` element to play AI response
+- **Automatic cleanup** on unmount
+- **Max recording timer** (60s default with auto-stop)
+- **Base64 encoding** for both input (webm) and output (mp3) audio
+- **Error handling** for permissions, network, and browser support
+- **Status updates** to animate the voice bubble in real-time
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+### Audio Format
 
-### Code Splitting
+- **Format**: WebM with Opus codec
+- **Fallback**: Browser default (usually still Opus/WebM on modern browsers)
+- **Size Limit Warning**: Shows warning if blob exceeds 15MB
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
+### Voice Bubble Animation
 
-### Analyzing the Bundle Size
+The voice bubble provides beautiful visual feedback:
+- **Idle**: Gentle pulsing gradient (purple/blue)
+- **Recording**: Fast pulsing red gradient with animated layers
+- **Processing**: Glowing blue halo effect while AI thinks
+- **Done**: Returns to idle state, ready for next conversation
+- **Responsive**: Scales beautifully on mobile devices
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
+### Conversation Flow
 
-### Making a Progressive Web App
+1. **First load** → Generates unique UUID, stores in localStorage as `voice-crm-conversation-id`
+2. **User speaks** (Space held) → Records audio as WebM/Opus
+3. **User releases Space** → Uploads base64 audio + languageCode + conversationId to `/process` endpoint
+4. **Backend processes**:
+   - Uses conversationId to maintain conversation history (e.g., with Gemini)
+   - Transcribes audio to text
+   - Processes with AI including full history
+   - Generates contextual text reply
+   - Synthesizes speech (TTS) to MP3
+5. **Frontend receives**:
+   - User's transcript
+   - AI's text reply (with context from previous turns)
+   - AI's audio (base64 MP3)
+6. **Auto-plays** audio response
+7. **Displays** both transcript and reply in UI
+8. **Subsequent turns** → Reuses same conversationId for continuous conversation
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
+## Development
 
-### Advanced Configuration
+Run tests:
+```bash
+npm test
+```
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
+Build for production:
+```bash
+npm build
+```
 
-### Deployment
+## Error Handling
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
+The app gracefully handles various error scenarios:
 
-### `npm run build` fails to minify
+- **No microphone**: Shows "No microphone found" error
+- **Permission denied**: Prompts user to enable mic permissions
+- **Backend unreachable**: Shows "Backend unreachable on :8080"
+- **No audio response**: Shows text reply with toast "Couldn't synthesize speech"
+- **Network errors**: Clear error messages with retry instructions
+- **Max recording exceeded**: Auto-stops at 60 seconds and processes
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+## Backend Implementation Notes
+
+Your backend should:
+1. Accept `audioContentB64` (base64 WebM/Opus audio)
+2. Accept `languageCode` (e.g., "en-US")
+3. Accept `conversationId` (UUID v4 string) - use this to maintain conversation history
+4. Transcribe audio using Speech-to-Text (e.g., Google Cloud STT)
+5. Process transcript with AI (e.g., Gemini API) - maintain conversation history per conversationId
+6. Generate speech from reply (e.g., Google Cloud TTS)
+7. Return JSON with all four fields: `transcript`, `replyText`, `audioB64`, `audioMime`
+
+### Conversation History Management
+
+The backend should:
+- Store conversation history per `conversationId` (in-memory cache, Redis, or database)
+- Include previous messages when calling the AI API to maintain context
+- Example with Gemini: maintain a chat session per conversationId
+- Clear old conversations periodically to prevent memory leaks
+
+## License
+
+MIT

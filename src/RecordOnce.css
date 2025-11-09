@@ -1,0 +1,206 @@
+/* Import Lato font */
+@import url('https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700&display=swap');
+
+/* RecordOnce Component Styles */
+.record-once {
+  width: 100%;
+  max-width: 800px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2rem;
+}
+
+.status-display {
+  min-height: 100px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.status-text {
+  font-size: 1.125rem;
+  color: rgba(255, 255, 255, 0.7);
+  text-align: center;
+  padding: 1rem 2rem;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(10px);
+  max-width: 600px;
+  user-select: none;
+}
+
+.recording-status {
+  color: rgba(255, 107, 107, 0.95);
+  background: rgba(255, 107, 107, 0.1);
+  border-color: rgba(255, 107, 107, 0.3);
+  animation: pulse-glow 1.5s ease-in-out infinite;
+  font-weight: 500;
+}
+
+.uploading-status {
+  color: rgba(102, 126, 234, 0.95);
+  background: rgba(102, 126, 234, 0.1);
+  border-color: rgba(102, 126, 234, 0.3);
+  animation: pulse-glow 2s ease-in-out infinite;
+  font-weight: 500;
+}
+
+.conversation-result {
+  width: 100%;
+  max-width: 650px;
+  display: flex;
+  flex-direction: column;
+  gap: 2.5rem;
+  animation: fade-in 0.5s ease-in;
+  padding: 0 1rem;
+}
+
+.transcript-section,
+.reply-section {
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.transcript-section h3,
+.reply-section h3 {
+  margin: 0;
+  font-family: 'Lato', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  opacity: 0.5;
+}
+
+.transcript-section h3 {
+  color: rgba(255, 255, 255, 0.6);
+  text-align: right;
+}
+
+.reply-section h3 {
+  color: rgba(255, 255, 255, 0.6);
+  text-align: left;
+}
+
+.transcript-text {
+  margin: 0;
+  padding: 0;
+  font-family: 'Lato', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 1rem;
+  font-weight: 300;
+  line-height: 1.8;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+  color: rgba(255, 255, 255, 0.6);
+  text-align: right;
+}
+
+.reply-text {
+  margin: 0;
+  padding: 0;
+  font-family: 'Lato', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 1.25rem;
+  font-weight: 400;
+  line-height: 1.8;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+  color: rgba(255, 255, 255, 0.95);
+  text-align: left;
+}
+
+.reply-caption {
+  margin: 0;
+  padding: 0;
+  font-family: 'Lato', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.875rem;
+  font-weight: 400;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.7);
+  text-align: center;
+}
+
+.done-status {
+  color: rgba(102, 234, 126, 0.95);
+  background: rgba(102, 234, 126, 0.1);
+  border-color: rgba(102, 234, 126, 0.3);
+}
+
+.error-status {
+  color: rgba(255, 107, 107, 0.95);
+  background: rgba(255, 107, 107, 0.1);
+  border-color: rgba(255, 107, 107, 0.3);
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.error-result {
+  width: 100%;
+  max-width: 700px;
+  padding: 1.5rem;
+  background: rgba(255, 107, 107, 0.1);
+  border: 2px solid rgba(255, 107, 107, 0.3);
+  border-radius: 12px;
+  backdrop-filter: blur(10px);
+  text-align: center;
+  animation: fade-in 0.3s ease-in;
+}
+
+.error-text {
+  margin: 0 0 0.5rem 0;
+  color: rgba(255, 107, 107, 0.95);
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.error-hint {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 0.9rem;
+}
+
+@keyframes pulse-glow {
+  0%, 100% {
+    box-shadow: 0 0 10px rgba(255, 255, 255, 0.1);
+  }
+  50% {
+    box-shadow: 0 0 20px rgba(255, 255, 255, 0.2);
+  }
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .status-text {
+    font-size: 1rem;
+    padding: 0.875rem 1.5rem;
+  }
+
+  .transcript-text,
+  .reply-text {
+    font-size: 1.1rem;
+  }
+
+  .error-result {
+    padding: 1rem;
+  }
+
+  .conversation-result {
+    gap: 2rem;
+    padding: 0 0.5rem;
+  }
+}
+
