@@ -17,8 +17,12 @@ function RecordOnce({ languageCode = 'en-US', className = '', conversationId = '
   const isKeyHeldRef = useRef(false);
   const audioRef = useRef(null);
 
-  // Backend URL from env or default to localhost
-  const PROCESS_URL = process.env.REACT_APP_PROCESS_URL || 'http://localhost:8080/process';
+  // Backend URL - smart environment detection
+  const PROCESS_URL = 
+    process.env.REACT_APP_API_URL ||
+    (window.location.hostname.endsWith('github.io')
+      ? 'https://maxine-sacral-gruffly.ngrok-free.dev/process'  // TODO: Replace with your production backend URL
+      : 'http://localhost:8080/process');
   
   // Max recording time in ms (60 seconds)
   const MAX_RECORDING_TIME = 60000;
@@ -200,6 +204,7 @@ function RecordOnce({ languageCode = 'en-US', className = '', conversationId = '
 
       console.log('Uploading to:', PROCESS_URL);
       console.log('ConversationId:', conversationId);
+      console.log('Current hostname:', window.location.hostname);
       
       // Send to backend
       const response = await fetch(PROCESS_URL, {
@@ -217,7 +222,7 @@ function RecordOnce({ languageCode = 'en-US', className = '', conversationId = '
 
       if (!response.ok) {
         if (response.status === 0 || !response.status) {
-          throw new Error('Backend unreachable on :8080');
+          throw new Error('Backend unreachable');
         }
         throw new Error(`Server responded with ${response.status}: ${response.statusText}`);
       }
@@ -276,7 +281,7 @@ function RecordOnce({ languageCode = 'en-US', className = '', conversationId = '
       
       // Network/CORS error
       if (error.message.includes('Backend unreachable') || error.message.includes('Failed to fetch')) {
-        setErrorMessage('Backend unreachable on :8080');
+        setErrorMessage(`Backend unreachable at ${PROCESS_URL}`);
       } else {
         setErrorMessage(`Processing failed: ${error.message}`);
       }
