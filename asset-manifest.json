@@ -1,15 +1,15 @@
 {
   "files": {
     "main.css": "/zero-crm-front/static/css/main.a49b2689.css",
-    "main.js": "/zero-crm-front/static/js/main.f9d971a6.js",
+    "main.js": "/zero-crm-front/static/js/main.6b558f66.js",
     "static/js/453.9dde890d.chunk.js": "/zero-crm-front/static/js/453.9dde890d.chunk.js",
     "index.html": "/zero-crm-front/index.html",
     "main.a49b2689.css.map": "/zero-crm-front/static/css/main.a49b2689.css.map",
-    "main.f9d971a6.js.map": "/zero-crm-front/static/js/main.f9d971a6.js.map",
+    "main.6b558f66.js.map": "/zero-crm-front/static/js/main.6b558f66.js.map",
     "453.9dde890d.chunk.js.map": "/zero-crm-front/static/js/453.9dde890d.chunk.js.map"
   },
   "entrypoints": [
     "static/css/main.a49b2689.css",
-    "static/js/main.f9d971a6.js"
+    "static/js/main.6b558f66.js"
   ]
 }
